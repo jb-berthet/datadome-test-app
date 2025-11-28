@@ -1,4 +1,10 @@
 {
   "name": "DatadomeTestApp",
-  "displayName": "DatadomeTestApp"
+  "platforms": ["ios", "android"],
+  "android": {
+    "package": "com.datadometestapp"
+  },
+  "ios": {
+    "bundleIdentifier": "com.datadometestapp"
+  }
 }
