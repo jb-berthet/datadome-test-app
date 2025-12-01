@@ -10,7 +10,7 @@
     "test": "jest"
   },
   "dependencies": {
-    "@datadome/react-native-datadome": "1.4.0",
+    "@datadome/react-native-datadome": "2.0.2",
     "expo": "^53.0.24",
     "expo-dev-client": "~5.2.4",
     "react": "19.0.0",
