@@ -1,0 +1,64 @@
+diff --git a/node_modules/@datadome/react-native-datadome/ios/ReactNativeDatadome.mm b/node_modules/@datadome/react-native-datadome/ios/ReactNativeDatadome.mm
+index 523e53d..b4ffc24 100644
+--- a/node_modules/@datadome/react-native-datadome/ios/ReactNativeDatadome.mm
++++ b/node_modules/@datadome/react-native-datadome/ios/ReactNativeDatadome.mm
+@@ -8,32 +8,15 @@ @implementation ReactNativeDatadome
+ 
+ /// MARK: - Cookies
+ 
+-- (bool) replaceDataDomeCookieWithValue:(NSString *)cookieValue {
++- (void) deleteAllDataDomeCookies {
+   NSArray<NSHTTPCookie *> *_Nullable cookies = [[NSHTTPCookieStorage sharedHTTPCookieStorage] cookies];
+   
+-  RCTLog(@"--- Got all cookies");
+-  
+-  for (int i = 0 ; i < cookies.count ; i++) {
+-    if ([cookies[i].name isEqual:(@"datadome")]) {
+-      
+-      RCTLog(@"--- Previous DD Cookie: %@,", cookies[i].value);
+-      
+-      NSMutableDictionary<NSHTTPCookiePropertyKey,id> * _Nullable cookieProperties = cookies[i].properties.mutableCopy;
+-      
+-      cookieProperties[NSHTTPCookieValue] = cookieValue;
+-      
+-      NSHTTPCookie *forged = [[NSHTTPCookie alloc] initWithProperties:cookieProperties];
+-      if (forged == nil) {
+-        return FALSE;
+-      }
+-      
+-      [[NSHTTPCookieStorage sharedHTTPCookieStorage] setCookie:forged];
+-      
+-      return TRUE;
++  for (NSHTTPCookie *cookie in cookies) {
++    if ([cookie.name isEqualToString:@"datadome"]) {
++      RCTLog(@"🗑️ Deleting existing datadome cookie: %@", cookie.value);
++      [[NSHTTPCookieStorage sharedHTTPCookieStorage] deleteCookie:cookie];
+     }
+   }
+-  
+-  return FALSE;
+ }
+ 
+ /// MARK: Set DataDome Cookie
+@@ -41,6 +24,10 @@ - (void) setDataDomeCookie: (NSString *)url cookie: (NSString *)cookie {
+   RCTLogInfo(@"Setting cookie %@", cookie);
+   NSLog(@"====> cookie: %@", cookie);
+   
++  // CRITICAL: Delete all existing datadome cookies first to prevent attribute pollution
++  // iOS auto-stores cookies from 403 responses, which can have wrong Domain/Path
++  [self deleteAllDataDomeCookies];
++  
+   NSMutableDictionary *properties = [[NSMutableDictionary alloc] init];
+   
+   NSArray *elements = [cookie componentsSeparatedByString: @"; "];
+@@ -49,10 +36,6 @@ - (void) setDataDomeCookie: (NSString *)url cookie: (NSString *)cookie {
+     NSString *key = attributes[0];
+     
+     if ([[key lowercaseString] isEqualToString:@"datadome"]) {
+-      if ([self replaceDataDomeCookieWithValue: attributes[1]] == TRUE) {
+-        return;
+-      }
+-      
+       properties[NSHTTPCookieName] = key;
+       properties[NSHTTPCookieValue] = attributes[1];
+     }
