@@ -7,10 +7,11 @@ import {
   DataDomeFetch,
 } from '@datadome/react-native-datadome';
 
-const API_KEY = '';
-const ENDPOINT = '';
-const EMAIL = '';
-const PASSWORD = '';
+const API_KEY = process.env.EXPO_PUBLIC_API_KEY || '';
+const ENDPOINT = process.env.EXPO_PUBLIC_ENDPOINT || '';
+const EMAIL = process.env.EXPO_PUBLIC_EMAIL || '';
+const PASSWORD = process.env.EXPO_PUBLIC_PASSWORD || '';
+const USER_AGENT = process.env.EXPO_PUBLIC_USER_AGENT || '';
 
 const App = () => {
   const [status, setStatus] = useState('Idle');
@@ -29,7 +30,7 @@ const App = () => {
       const response = await DataDomeFetch(ENDPOINT, {
         method: 'POST',
         headers: new Headers({
-          'User-Agent': 'THEFORK-DATADOME-BLOCK',
+          'User-Agent': USER_AGENT,
           Authorization: 'Basic ' + basic,
         }),
         datadome: true,
