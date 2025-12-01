@@ -55,6 +55,16 @@ const App = () => {
       <DataDomeModal
         onRef={ref => DataDome.getInstance().setContainerViewRef(ref)}
       />
+      <View>
+        <Text>
+          react-native: {require('react-native/package.json').version}
+        </Text>
+        <Text>expo: {require('expo/package.json').version}</Text>
+        <Text>
+          @datadome/react-native-datadome:{' '}
+          {require('@datadome/react-native-datadome/package.json').version}
+        </Text>
+      </View>
       <Text style={styles.status}>Status: {status}</Text>
 
       <TouchableOpacity onPress={login} style={styles.button}>
