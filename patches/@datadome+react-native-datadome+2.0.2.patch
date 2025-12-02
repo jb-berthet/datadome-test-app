@@ -1,3 +1,42 @@
+diff --git a/node_modules/@datadome/react-native-datadome/android/src/main/java/com/datadome/reactnativedatadome/ReactNativeDatadomeModule.java b/node_modules/@datadome/react-native-datadome/android/src/main/java/com/datadome/reactnativedatadome/ReactNativeDatadomeModule.java
+index f2ead87..3f3f57a 100644
+--- a/node_modules/@datadome/react-native-datadome/android/src/main/java/com/datadome/reactnativedatadome/ReactNativeDatadomeModule.java
++++ b/node_modules/@datadome/react-native-datadome/android/src/main/java/com/datadome/reactnativedatadome/ReactNativeDatadomeModule.java
+@@ -39,6 +39,10 @@ public class ReactNativeDatadomeModule extends ReactContextBaseJavaModule {
+ 
+   @ReactMethod
+   public void setDataDomeCookie(String url, String value) {
++    // CRITICAL: Delete all existing datadome cookies first
++    // Android CookieManager auto-stores cookies from 403 responses
++    deleteAllDataDomeCookies(url);
++    
+     List<HttpCookie> cookies = HttpCookie.parse(value);
+     for (HttpCookie cookie : cookies) {
+         if (Objects.equals(cookie.getName(), "datadome")) {
+@@ -48,6 +52,23 @@ public class ReactNativeDatadomeModule extends ReactContextBaseJavaModule {
+     }
+   }
+ 
++  private void deleteAllDataDomeCookies(String url) {
++    String allCookies = CookieManager.getInstance().getCookie(url);
++    if (allCookies == null) {
++        return;
++    }
++    
++    // Parse all cookies and remove datadome ones
++    String[] cookiePairs = allCookies.split(";");
++    for (String cookiePair : cookiePairs) {
++        String[] parts = cookiePair.trim().split("=");
++        if (parts.length > 0 && parts[0].equals("datadome")) {
++            // Set expired cookie to delete it
++            CookieManager.getInstance().setCookie(url, "datadome=; Max-Age=0");
++        }
++    }
++}
++
+   @ReactMethod
+   public void getDataDomeCookie(String url, final Promise promise) {
+     final String cookie = CookieManager.getInstance().getCookie(url);
 diff --git a/node_modules/@datadome/react-native-datadome/ios/ReactNativeDatadome.mm b/node_modules/@datadome/react-native-datadome/ios/ReactNativeDatadome.mm
 index 523e53d..b4ffc24 100644
 --- a/node_modules/@datadome/react-native-datadome/ios/ReactNativeDatadome.mm
